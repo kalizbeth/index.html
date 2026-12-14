@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Happy Birthday Dad! 🎉</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #1e293b, #0f172a, #1e3a8a); display: flex; justify-content: center; align-items: center; padding: 14px; color: #1e293b; overflow-x: hidden; }
+    .wrap { background: #ffffff; max-width: 440px; width: 100%; border-radius: 26px; padding: 24px 18px; box-shadow: 0 16px 36px rgba(0,0,0,0.25); text-align: center; }
+    .pill { background: #fef3c7; color: #b45309; padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 800; display: inline-block; margin-bottom: 8px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.45rem; margin: 4px 0 6px; color: #0f172a; }
+    .sub { font-size: 0.9rem; color: #475569; margin-bottom: 14px; }
+
+    /* Lock Screen */
+    .hint { background: #fffbeb; color: #b45309; padding: 8px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; margin-bottom: 14px; border: 1px solid #fde68a; }
+    .pass-input { width: 100%; padding: 14px; border: 2px solid #cbd5e1; border-radius: 14px; font-size: 1rem; text-align: center; margin-bottom: 10px; outline: none; }
+    .pass-input:focus { border-color: #1d4ed8; }
+    .err { color: #dc2626; font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; display: none; }
+    .btn-blue { background: linear-gradient(135deg, #1d4ed8, #1e40af); color: #fff; }
+
+    /* Game Board */
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tile { background: linear-gradient(135deg, #1d4ed8, #1e40af); color: #fff; border-radius: 16px; min-height: 105px; padding: 10px 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: transform 0.15s; box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25); user-select: none; }
+    .tile:active { transform: scale(0.95); }
+    .tile.open { background: #f8fafc; color: #0f172a; border: 2px solid #cbd5e1; box-shadow: none; font-weight: 600; font-size: 0.76rem; line-height: 1.3; cursor: default; }
+    .tile.gold { background: #fffbeb; border-color: #f59e0b; }
+    .icon { font-size: 1.5rem; margin-bottom: 4px; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; background: #94a3b8; color: #fff; }
+    .btn-glow { background: linear-gradient(135deg, #f59e0b, #d97706); animation: pulse 1.5s infinite; }
+    .btn-treat { width: 100%; background: linear-gradient(135deg, #0f172a, #1e293b); color: #fbbf24; font-size: 0.98rem; padding: 14px; border: none; border-radius: 14px; font-weight: 800; cursor: pointer; margin-top: 14px; }
+    .modal { background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 18px; padding: 18px; text-align: left; font-size: 0.93rem; line-height: 1.6; margin-top: 12px; display: none; }
+    .voucher { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px dashed #d97706; border-radius: 14px; padding: 14px; margin-top: 14px; text-align: center; display: none; animation: pop 0.3s ease; }
+    .float-icon { position: fixed; font-size: 2.2rem; pointer-events: none; animation: rise 2s ease-out forwards; z-index: 999; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+    @keyframes pop { from { transform: scale(0.94); opacity: 0.5; } to { transform: scale(1); opacity: 1; } }
+    @keyframes rise { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-260px) scale(1.4); opacity: 0; } }
+  </style>
+</head>
+<body>
+
+<!-- PRIVATE LOCK SCREEN -->
+<div class="wrap" id="lockScreen">
+  <div class="pill">🔒 PRIVATE BIRTHDAY CAPSULE</div>
+  <h1>For Dad's Eyes Only</h1>
+  <div class="sub">Enter the passcode to unlock your birthday surprise.</div>
+  <div class="hint">💡 Hint: Mum, Dad, and all 4 kids—how many of us love you? 💛 🎂</div>
+  <input type="text" id="passInput" class="pass-input" placeholder="Type passcode here..." onkeyup="if(event.key==='Enter') unlock()">
+  <div class="err" id="errMsg">Not quite! Check the hint and try again 👀</div>
+  <button class="btn btn-blue" onclick="unlock()">Unlock Birthday Board 🎉</button>
+</div>
+
+<!-- MAIN GAME SCREEN (HIDDEN UNTIL UNLOCKED) -->
+<div class="wrap" id="gameScreen" style="display:none;">
+  <div class="pill">🎂 HAPPY BIRTHDAY DAD • TAP TO UNLOCK</div>
+  <h1>The Legend's Birthday Board</h1>
+  <div class="sub" id="status">Tap all 9 tiles to unlock your birthday surprise! (0/9)</div>
+  <div class="grid" id="board"></div>
+  <button class="btn" id="finalBtn" disabled onclick="showNote()">Unlock 9/9 Tiles First 🔒</button>
+  
+  <div class="modal" id="noteBox">
+    <strong>🎉 Happy Birthday, Dad!</strong><br><br>
+    Thank you for always being my pillar, my guide, and the person I can always count on. Everything you’ve taught me—through your words and your example—means more to me than I say out loud.<br><br>
+    Wishing you good health, peace, and endless reasons to smile this year. Today is all about celebrating you! 🥂✨
+    <button class="btn-treat" id="claimBtn" onclick="claimTreat()">Claim Your Birthday Treat 🎁</button>
+    <div class="voucher" id="treatTicket">
+      <div style="font-size:0.75rem; font-weight:800; color:#b45309; letter-spacing:1px;">🎟️ OFFICIAL BIRTHDAY VOUCHER</div>
+      <div style="font-size:1.05rem; font-weight:800; margin:4px 0; color:#0f172a;">1x Birthday Lunch / Dinner on Me 🍽️</div>
+      <div style="font-size:0.8rem; color:#475569;">Valid anytime you say the word. Happy Birthday Dad! 🎉</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// CHANGE YOUR SECRET PASSCODE BELOW (keep it lowercase inside the quotes)
+const SECRET_CODE = "all6ofus";
+
+function unlock() {
+  const val = document.getElementById('passInput').value.trim().toLowerCase();
+  if (val === SECRET_CODE) {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+  } else {
+    document.getElementById('errMsg').style.display = 'block';
+  }
+}
+
+const TILES = [
+  { icon: "🧠", title: "Wisdom", text: "Always has the best advice—even when I don't ask for it!", type: "gold" },
+  { icon: "😂", title: "Humor", text: "Master of classic Dad Jokes that somehow still make us laugh.", type: "" },
+  { icon: "🛠️", title: "Fix-It Pro", text: "Can fix almost anything around the house with zero instructions.", type: "" },
+  { icon: "🛡️", title: "Provider", text: "The ultimate provider—always making sure everyone is taken care of before himself.", type: "gold" },
+  { icon: "🎬", title: "Movie Buff", text: "Movie night boss—nobody picks a better film to watch than Dad.", type: "" },
+  { icon: "💪", title: "Work Ethic", text: "Taught me what hard work, patience, and resilience look like.", type: "gold" },
+  { icon: "🥣", title: "Morning Fuel", text: "Zero morning fuss—a hot cup of tea or warm bowl of porridge and he’s ready for the day!", type: "" },
+  { icon: "🌟", title: "Role Model", text: "The standard I look up to when it comes to character & respect.", type: "gold" },
+  { icon: "🎂", title: "Legend", text: "Another year wiser, stronger, and still the best Dad around!", type: "" }
+];
+
+let opened = 0;
+const board = document.getElementById('board');
+const statusEl = document.getElementById('status');
+const finalBtn = document.getElementById('finalBtn');
+
+TILES.forEach((t) => {
+  const div = document.createElement('div');
+  div.className = 'tile';
+  div.innerHTML = `<div class="icon">${t.icon}</div><div>${t.title}</div>`;
+  div.onclick = () => {
+    if (div.classList.contains('open')) return;
+    div.classList.add('open');
+    if (t.type) div.classList.add(t.type);
+    div.innerHTML = t.text;
+    opened++;
+    statusEl.textContent = `Tap all 9 tiles to unlock your birthday surprise! (${opened}/9)`;
+    if (opened === TILES.length) {
+      finalBtn.disabled = false;
+      finalBtn.classList.add('btn-glow');
+      finalBtn.textContent = "Read Your Birthday Note 🎂✨";
+    }
+  };
+  board.appendChild(div);
+});
+
+function showNote() {
+  document.getElementById('noteBox').style.display = 'block';
+  finalBtn.style.display = 'none';
+}
+
+function claimTreat() {
+  document.getElementById('treatTicket').style.display = 'block';
+  document.getElementById('claimBtn').style.display = 'none';
+  const icons = ['🎂','🎉','🥂','⭐','🎁'];
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'float-icon';
+    el.textContent = icons[i % icons.length];
+    el.style.left = (Math.random() * 80 + 10) + 'vw';
+    el.style.top = (Math.random() * 40 + 50) + 'vh';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+</script>
+</body>
+</html>
